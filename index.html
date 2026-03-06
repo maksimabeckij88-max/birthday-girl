@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>A Small Adventure</title>
+
+<style>
+
+body{
+font-family: Arial, sans-serif;
+background: linear-gradient(135deg,#ffd6f5,#ffe6d6);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+overflow:hidden;
+}
+
+.container{
+background:white;
+padding:28px;
+border-radius:18px;
+width:92%;
+max-width:420px;
+text-align:center;
+box-shadow:0 15px 40px rgba(0,0,0,0.18);
+
+opacity:1;
+transition:opacity 0.5s ease, transform 0.5s ease;
+}
+
+h2,h3{
+margin-top:0;
+}
+
+button{
+margin-top:12px;
+padding:10px 18px;
+border:none;
+background:#ff5fa2;
+color:white;
+border-radius:10px;
+cursor:pointer;
+font-size:15px;
+transition:0.25s;
+}
+
+button:hover{
+background:#ff3f90;
+transform:scale(1.05);
+}
+
+input{
+margin-top:12px;
+padding:12px;
+width:90%;
+font-size:16px;
+border-radius:10px;
+border:1px solid #ddd;
+outline:none;
+}
+
+.hidden{
+display:none;
+}
+
+.fade{
+opacity:0;
+transform:translateY(15px);
+}
+
+#hint{
+color:#777;
+margin-top:10px;
+}
+
+#result{
+margin-top:12px;
+font-weight:bold;
+}
+
+.petal{
+position:fixed;
+top:-30px;
+font-size:22px;
+pointer-events:none;
+
+animation:fall linear forwards;
+filter: drop-shadow(0 0 3px rgba(255,120,180,0.5));
+}
+
+@keyframes fall{
+0%{
+transform:translateY(-40px) rotate(0deg);
+opacity:1;
+}
+
+100%{
+transform:translateY(105vh) rotate(360deg);
+opacity:0;
+}
+}
+
+/* Typing cursor */
+
+#question::after{
+content:"|";
+animation:blink 1s infinite;
+}
+
+@keyframes blink{
+50%{opacity:0;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container" id="container">
+
+<div id="start">
+
+<h2>I have a small adventure for you ❤️</h2>
+
+<p>It's short, but I made it specially for you.</p>
+
+<button onclick="startGame()">Start</button>
+
+</div>
+
+<div id="game" class="hidden">
+
+<h3 id="question"></h3>
+
+<input id="answer" placeholder="Type your answer">
+
+<br>
+
+<button onclick="checkAnswer()">Answer</button>
+<button onclick="showHint()">Hint</button>
+
+<p id="hint"></p>
+<p id="result"></p>
+
+</div>
+
+<div id="finish" class="hidden">
+
+<h2>Happy Birthday ❤️</h2>
+
+<p>
+I know there are thousands of kilometers between us.
+<br><br>
+But I wanted to make a small adventure for you.
+<br><br>
+Just so you could smile today.
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+let questions=[
+{
+q:"Riddle 1:\n\nThe more you take from it, the bigger it becomes.\n\nWhat is it?",
+answers:["hole"],
+hint:"Think about digging."
+},
+
+{
+q:"Riddle 2:\n\nIn a famous Russian novel three brothers argue about faith, freedom and morality.\n\nWhat is the name of this novel?",
+answers:["the brothers karamazov","brothers karamazov","the brothers karamazovs"],
+hint:"You have read it."
+},
+
+{
+q:"Riddle 3:\n\nThere is a Russian phrase.\n\nWhen you read it, it sounds like 'yellow blue bus'.\n\nWrite this phrase in Russian.",
+answers:["я тебя люблю"],
+hint:"It means something important."
+},
+
+{
+q:"Riddle 4:\n\nThere is someone who calls herself a witch.\n\nAnd somehow her magic works across thousands of kilometers.\n\nWho is it?",
+answers:["purna","я","me"],
+hint:"You know this person."
+},
+
+{
+q:"Riddle 5:\n\nThis flower symbolizes purity and tenderness.\n\nAnd it is your favorite.",
+answers:["lily","lilies"],
+hint:"A beautiful white flower."
+},
+
+{
+q:"Final riddle:\n\nThis day happens once every year.\n\nToday it belongs to a very special person.\n\nWhat is it?",
+answers:["birthday","my birthday"],
+hint:"Look at today's date."
+}
+];
+
+let current=0;
+
+function normalize(t){
+return t.toLowerCase()
+.trim()
+.replace(/[.,!?]/g,"");
+}
+
+function typeText(element,text,delay=25){
+
+element.innerText="";
+
+let i=0;
+
+function step(){
+if(i<text.length){
+element.innerText+=text[i];
+i++;
+setTimeout(step,delay);
+}
+}
+
+step();
+}
+
+function startGame(){
+
+document.getElementById("start").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+
+showQuestion();
+
+}
+
+function showQuestion(){
+
+let box=document.getElementById("container");
+box.classList.add("fade");
+
+setTimeout(()=>{
+
+let q=questions[current].q;
+
+typeText(document.getElementById("question"),q);
+
+document.getElementById("answer").value="";
+document.getElementById("hint").innerText="";
+document.getElementById("result").innerText="";
+
+box.classList.remove("fade");
+
+setTimeout(()=>{
+document.getElementById("answer").focus();
+},300);
+
+},250);
+
+}
+
+function checkAnswer(){
+
+let user=normalize(document.getElementById("answer").value);
+let correct=questions[current].answers;
+
+let ok=false;
+
+for(let a of correct){
+if(user===normalize(a)){
+ok=true;
+}
+}
+
+let result=document.getElementById("result");
+
+if(ok){
+
+result.innerText="Correct ❤️";
+
+setTimeout(()=>{
+
+current++;
+
+if(current<questions.length){
+showQuestion();
+}else{
+
+document.getElementById("game").classList.add("hidden");
+document.getElementById("finish").classList.remove("hidden");
+
+startPetals();
+
+}
+
+},900);
+
+}else{
+result.innerText="Not quite. Try again 🙂";
+}
+
+}
+
+function showHint(){
+document.getElementById("hint").innerText=
+questions[current].hint;
+}
+
+function startPetals(){
+
+setInterval(()=>{
+
+let petal=document.createElement("div");
+
+petal.className="petal";
+petal.innerHTML="🌸";
+
+petal.style.left=Math.random()*100+"vw";
+petal.style.animationDuration=(5+Math.random()*4)+"s";
+petal.style.fontSize=(18+Math.random()*10)+"px";
+
+document.body.appendChild(petal);
+
+setTimeout(()=>petal.remove(),9000);
+
+},350);
+}
+
+</script>
+
+</body>
+</html>
